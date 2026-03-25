@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="₹80L Tracker">
+<meta name="theme-color" content="#080A0F">
+<title>Operation ₹80L</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#080A0F;--card:rgba(15,23,42,0.85);--border:#1E293B;--text:#E2E8F0;--dim:#64748B;--amber:#F59E0B;--amber-d:#D97706;--green:#10B981;--red:#EF4444;--blue:#3B82F6;--purple:#8B5CF6;--pink:#EC4899;--font:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;--mono:'SF Mono','Menlo','Courier New',monospace}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{background:linear-gradient(180deg,#080A0F 0%,#0B0F18 50%,#080A0F 100%)}
+
+.nav{display:flex;justify-content:space-around;padding:4px 4px 0;background:#0B0F18;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;padding-top:env(safe-area-inset-top)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px;border:none;background:0;cursor:pointer;font-family:var(--font);font-weight:700;color:var(--dim);border-bottom:2px solid transparent;font-size:9px;transition:all .2s}
+.nav button.active{color:var(--amber);border-bottom-color:var(--amber)}
+.nav button .icon{font-size:16px}
+
+.content{padding:16px;max-width:500px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;padding:20px;margin-bottom:12px;border:1px solid var(--border);backdrop-filter:blur(10px)}
+
+.label{font-size:10px;color:var(--amber);letter-spacing:4px;font-weight:700;margin-bottom:4px}
+.big-num{font-size:36px;font-weight:900;color:#F8FAFC;line-height:1}
+
+.stat-row{display:flex;justify-content:space-between;padding:6px 0}
+.stat-label{font-size:12px;color:var(--dim)}
+.stat-val{font-size:15px;font-weight:800}
+
+.boxes{display:flex;gap:8px;margin-top:16px}
+.box{flex:1;background:#0F172A;border-radius:8px;padding:10px 0;text-align:center}
+.box-val{font-size:24px;font-weight:900}
+.box-label{font-size:9px;color:var(--dim);font-weight:700}
+
+.stream-row{margin-bottom:14px}
+.stream-head{display:flex;justify-content:space-between;margin-bottom:4px}
+.stream-name{font-size:13px;color:var(--text);font-weight:600}
+.stream-val{font-size:14px;font-weight:800}
+.bar-bg{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .4s}
+
+.section-title{font-size:11px;color:var(--dim);font-weight:700;letter-spacing:3px;margin-bottom:12px}
+
+.btn-big{width:100%;padding:16px;background:linear-gradient(135deg,var(--amber-d),var(--amber));border:none;border-radius:12px;color:#0A0A0F;font-size:15px;font-weight:800;cursor:pointer;font-family:var(--font);letter-spacing:1px}
+.btn-sec{width:100%;padding:14px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.27);border-radius:12px;color:var(--amber);font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);letter-spacing:1px;margin-top:8px}
+.btn-rst{width:100%;padding:10px;background:0;border:1px solid var(--border);border-radius:10px;color:#475569;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font);margin-top:8px}
+
+.stream-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chip{padding:8px 14px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);outline:1px solid var(--border);background:#0F172A;color:var(--dim)}
+.chip.active{outline-width:1px}
+
+.input{width:100%;padding:14px 16px;background:#0F172A;border:1px solid var(--border);border-radius:10px;color:#F8FAFC;font-size:16px;font-weight:600;font-family:var(--font);outline:none}
+.input:focus{border-color:var(--amber)}
+
+.quick-amounts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.quick-btn{padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:#0F172A;color:#94A3B8;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font)}
+
+.check-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 12px;margin-bottom:6px;background:#0F172A;border:1px solid var(--border);border-radius:10px;cursor:pointer;text-align:left;font-family:var(--font);transition:all .2s}
+.check-btn.done{background:rgba(5,46,22,0.13);border-color:rgba(5,150,105,0.27)}
+.check-box{width:28px;height:28px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--border);color:#FFF;font-size:14px;font-weight:800;transition:all .2s}
+.check-btn.done .check-box{background:#059669}
+.check-label{font-size:14px;font-weight:600;color:var(--text)}
+.check-btn.done .check-label{color:var(--green);text-decoration:line-through;opacity:.7}
+
+.rhythm-row{display:flex;align-items:center;gap:10px;padding:8px 0}
+.rhythm-bar{width:3px;height:20px;border-radius:2px}
+.rhythm-time{font-size:11px;color:var(--dim);min-width:80px;font-weight:600}
+.rhythm-task{font-size:12px;color:#CBD5E1}
+
+.wp-stats{display:flex;justify-content:space-around;padding:14px 0;margin-bottom:16px;border-radius:10px;background:#0A0E18;border:1px solid var(--border)}
+.wp-stat{text-align:center}
+.wp-stat-val{font-size:22px;font-weight:900}
+.wp-stat-label{font-size:9px;color:var(--dim);font-weight:700}
+
+.wp-preview{border-radius:28px;overflow:hidden;border:3px solid var(--border);margin-bottom:16px;background:#060810;position:relative}
+.wp-notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:100px;height:26px;background:#000;border-radius:20px;z-index:5}
+.wp-preview canvas{width:100%;height:auto;display:block}
+
+.wp-success{margin-top:12px;padding:14px;border-radius:10px;background:rgba(5,46,22,0.13);border:1px solid rgba(5,150,105,0.27)}
+.wp-success-title{font-size:12px;font-weight:700;color:var(--green);margin-bottom:6px}
+.wp-success-text{font-size:11px;color:#94A3B8;line-height:1.6}
+
+.workflow-card{background:linear-gradient(135deg,rgba(245,158,11,0.05),rgba(15,23,42,0.8));border:1px solid rgba(245,158,11,0.13)}
+.workflow-title{font-size:12px;font-weight:800;color:var(--amber);margin-bottom:8px}
+.workflow-step{display:flex;gap:10px;padding:8px 0;font-size:12px;color:#CBD5E1;line-height:1.5}
+.workflow-num{color:var(--amber);font-weight:800;font-size:11px;flex-shrink:0}
+
+.log-entry{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.log-entry:last-child{border-bottom:none}
+.log-left{display:flex;align-items:center;gap:10px}
+.log-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.log-name{font-size:13px;font-weight:700;color:var(--text)}
+.log-date{font-size:10px;color:var(--dim)}
+.log-amount{font-size:15px;font-weight:800;color:var(--green)}
+
+.phase-badge{padding:6px 12px;border-radius:8px}
+.phase-num{font-size:9px;font-weight:700}
+.phase-name{font-size:12px;font-weight:800}
+
+.progress-ring{position:relative;width:100px;height:100px;flex-shrink:0}
+.ring-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring-pct{font-size:20px;font-weight:900;color:#F8FAFC}
+
+.empty{text-align:center;padding:30px;color:#475569}
+.empty-icon{font-size:32px;margin-bottom:8px}
+
+.done-banner{margin-top:16px;padding:16px;border-radius:10px;background:linear-gradient(135deg,#052E16,#0F172A);border:1px solid rgba(5,150,105,0.33);text-align:center}
+
+.spacer{height:30px}
+.field-label{font-size:11px;color:var(--dim);margin-bottom:8px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<canvas id="wp-canvas-hidden" style="display:none"></canvas>
+
+<script>
+const TARGET=8000000,START=new Date("2026-03-25"),END=new Date("2026-11-30");
+const STREAMS=[
+{id:"sidekick",name:"Side Kick",emoji:"💼",color:"#3B82F6",accent:"#1D4ED8"},
+{id:"voxelised",name:"Voxelised",emoji:"🤖",color:"#8B5CF6",accent:"#6D28D9"},
+{id:"d2c",name:"D2C Platform",emoji:"🚀",color:"#F59E0B",accent:"#D97706"},
+{id:"smacchen",name:"Smæccan",emoji:"🍷",color:"#EC4899",accent:"#BE185D"},
+{id:"parvani",name:"Parvani",emoji:"🌶️",color:"#EF4444",accent:"#DC2626"},
+{id:"trading",name:"Trading",emoji:"📈",color:"#10B981",accent:"#059669"}
+];
+const CHECKS=[
+{id:"dms",label:"15 Voxelised DMs",emoji:"📤"},
+{id:"linkedin",label:"LinkedIn post",emoji:"✍️"},
+{id:"d2c_work",label:"D2C build/call",emoji:"🚀"},
+{id:"sidekick_done",label:"Side Kick tasks",emoji:"💼"},
+{id:"smacchen_ops",label:"Smæccan ops",emoji:"🍷"}
+];
+
+const fINR=n=>n>=1e5?"₹"+(n/1e5).toFixed(1)+"L":n>=1e3?"₹"+(n/1e3).toFixed(1)+"K":"₹"+n;
+const fShort=n=>n>=1e5?(n/1e5).toFixed(1)+"L":n>=1e3?(n/1e3).toFixed(0)+"K":String(n);
+const today=()=>new Date().toISOString().split("T")[0];
+const daysLeft=()=>Math.max(0,Math.ceil((END-new Date())/864e5));
+const daysElapsed=()=>Math.max(0,Math.ceil((new Date()-START)/864e5));
+const getPhase=()=>{const n=new Date();if(n<new Date("2026-06-01"))return{name:"Foundation",num:1,color:"#3B82F6"};if(n<new Date("2026-09-01"))return{name:"Launch",num:2,color:"#F59E0B"};return{name:"Scale",num:3,color:"#10B981"}};
+
+let state={view:"dash",data:null,checklist:{},entryStream:"sidekick",entryAmount:"",entryNote:"",wpReady:false};
+
+function loadData(){
+  try{
+    const d=localStorage.getItem("tracker-80l");
+    if(d)state.data=JSON.parse(d);
+    else{
+      state.data={totalCash:0,streams:{},entries:[],lastUpdated:today()};
+      STREAMS.forEach(s=>state.data.streams[s.id]=0);
+      localStorage.setItem("tracker-80l",JSON.stringify(state.data));
+    }
+  }catch(e){
+    state.data={totalCash:0,streams:{},entries:[],lastUpdated:today()};
+    STREAMS.forEach(s=>state.data.streams[s.id]=0);
+  }
+  try{
+    const c=localStorage.getItem("check-"+today());
+    if(c)state.checklist=JSON.parse(c);
+  }catch(e){state.checklist={}}
+}
+
+function saveData(){try{localStorage.setItem("tracker-80l",JSON.stringify(state.data))}catch(e){}}
+function saveChecklist(){try{localStorage.setItem("check-"+today(),JSON.stringify(state.checklist))}catch(e){}}
+
+function render(){
+  const d=state.data;if(!d)return;
+  const pct=Math.min(100,(d.totalCash/TARGET)*100);
+  const dl=daysLeft(),de=daysElapsed(),rem=TARGET-d.totalCash,perDay=dl>0?rem/dl:0;
+  const phase=getPhase();
+  const chkDone=CHECKS.filter(c=>state.checklist[c.id]).length;
+  const app=document.getElementById("app");
+
+  let html=`<div class="nav">`;
+  [{id:"dash",icon:"◉",label:"Home"},{id:"add",icon:"+",label:"Add"},{id:"today",icon:"✓",label:"Today"},{id:"wall",icon:"▣",label:"Wallpaper"},{id:"log",icon:"≡",label:"Log"}].forEach(t=>{
+    html+=`<button class="${state.view===t.id?"active":""}" onclick="setView('${t.id}')"><span class="icon">${t.icon}</span>${t.label}</button>`;
+  });
+  html+=`</div><div class="content">`;
+
+  if(state.view==="dash"){
+    html+=`<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div class="label">OPERATION</div><div class="big-num">₹80L</div></div>
+        <div class="phase-badge" style="background:${phase.color}22;border:1px solid ${phase.color}55">
+          <div class="phase-num" style="color:${phase.color}">PHASE ${phase.num}</div>
+          <div class="phase-name" style="color:${phase.color}">${phase.name}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px;margin-top:20px">
+        <div class="progress-ring">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#1E293B" stroke-width="8"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#F59E0B" stroke-width="8"
+              stroke-dasharray="${pct*2.64} ${264-pct*2.64}" stroke-dashoffset="66" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-text"><div class="ring-pct">${pct.toFixed(1)}%</div></div>
+        </div>
+        <div style="flex:1">
+          <div class="stat-row"><span class="stat-label">Collected</span><span class="stat-val" style="color:var(--green)">${fINR(d.totalCash)}</span></div>
+          <div class="stat-row"><span class="stat-label">Remaining</span><span class="stat-val" style="color:var(--red)">${fINR(rem)}</span></div>
+          <div class="stat-row"><span class="stat-label">Need/day</span><span class="stat-val" style="color:var(--amber)">${fINR(Math.round(perDay))}</span></div>
+        </div>
+      </div>
+      <div class="boxes">
+        <div class="box"><div class="box-val" style="color:var(--amber)">${dl}</div><div class="box-label">DAYS LEFT</div></div>
+        <div class="box"><div class="box-val" style="color:var(--blue)">${de}</div><div class="box-label">ELAPSED</div></div>
+        <div class="box"><div class="box-val" style="color:var(--green)">${chkDone}/${CHECKS.length}</div><div class="box-label">TODAY</div></div>
+      </div>
+    </div>`;
+    html+=`<div class="card"><div class="section-title">REVENUE STREAMS</div>`;
+    STREAMS.forEach(s=>{
+      const a=d.streams[s.id]||0;const sp=(a/TARGET)*100;
+      html+=`<div class="stream-row"><div class="stream-head"><span class="stream-name">${s.emoji} ${s.name}</span><span class="stream-val" style="color:${s.color}">${fINR(a)}</span></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100,sp)}%;background:linear-gradient(90deg,${s.accent},${s.color})"></div></div></div>`;
+    });
+    html+=`</div>`;
+    html+=`<button class="btn-big" onclick="setView('add')">+ LOG NEW INCOME</button>`;
+    html+=`<button class="btn-sec" onclick="setView('wall')">▣ UPDATE WALLPAPER</button>`;
+    html+=`<button class="btn-rst" onclick="resetAll()">Reset All Data</button>`;
+  }
+
+  else if(state.view==="add"){
+    html+=`<div class="card"><div style="font-size:11px;color:var(--amber);font-weight:700;letter-spacing:3px;margin-bottom:16px">LOG INCOME</div>`;
+    html+=`<div style="margin-bottom:16px"><div class="field-label">Stream</div><div class="stream-chips">`;
+    STREAMS.forEach(s=>{
+      const active=state.entryStream===s.id;
+      html+=`<button class="chip${active?" active":""}" style="${active?`background:${s.color}33;color:${s.color};outline-color:${s.color}`:""}" onclick="state.entryStream='${s.id}';render()">${s.emoji} ${s.name}</button>`;
+    });
+    html+=`</div></div>`;
+    html+=`<div style="margin-bottom:16px"><div class="field-label">Amount (₹)</div><input class="input" type="number" id="amt-input" value="${state.entryAmount}" placeholder="50000" oninput="state.entryAmount=this.value"></div>`;
+    html+=`<div class="quick-amounts">`;
+    [10000,25000,50000,100000,200000].forEach(a=>{
+      html+=`<button class="quick-btn" onclick="state.entryAmount='${a}';document.getElementById('amt-input').value='${a}'">${fINR(a)}</button>`;
+    });
+    html+=`</div>`;
+    html+=`<div style="margin-bottom:20px"><div class="field-label">Note (optional)</div><input class="input" type="text" id="note-input" value="${state.entryNote}" placeholder="Client retainer, salary..." oninput="state.entryNote=this.value"></div>`;
+    const amtLabel=state.entryAmount?fINR(parseInt(state.entryAmount)):"₹0";
+    html+=`<button class="btn-big" onclick="addEntry()">+ ADD ${amtLabel}</button></div>`;
+  }
+
+  else if(state.view==="today"){
+    html+=`<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div><div style="font-size:11px;color:var(--amber);font-weight:700;letter-spacing:3px">TODAY'S CHECKLIST</div><div style="font-size:10px;color:var(--dim);margin-top:4px">${today()}</div></div>
+        <div style="font-size:22px;font-weight:900;color:${chkDone===CHECKS.length?"var(--green)":"var(--amber)"}">${chkDone}/${CHECKS.length}</div>
+      </div>
+      <div class="bar-bg" style="margin-bottom:20px"><div class="bar-fill" style="width:${(chkDone/CHECKS.length)*100}%;background:${chkDone===CHECKS.length?"linear-gradient(90deg,#059669,#10B981)":"linear-gradient(90deg,#D97706,#F59E0B)"}"></div></div>`;
+    CHECKS.forEach(item=>{
+      const done=state.checklist[item.id];
+      html+=`<button class="check-btn${done?" done":""}" onclick="toggleCheck('${item.id}')"><div class="check-box">${done?"✓":""}</div><div class="check-label">${item.emoji} ${item.label}</div></button>`;
+    });
+    if(chkDone===CHECKS.length)html+=`<div class="done-banner"><div style="font-size:28px">🔥</div><div style="font-size:14px;font-weight:800;color:var(--green);margin-top:4px">ALL TASKS DONE</div></div>`;
+    html+=`</div>`;
+    html+=`<div class="card"><div class="section-title">DAILY RHYTHM</div>`;
+    [{t:"6:00–8:00",d:"D2C + Voxelised",c:"#F59E0B"},{t:"8:00–4:30",d:"Side Kick deep work",c:"#3B82F6"},{t:"5:00–6:30",d:"Smæccan ops",c:"#EC4899"},{t:"6:30–7:30",d:"Gym",c:"#475569"},{t:"8:00–9:30",d:"D2C build sprint",c:"#F59E0B"},{t:"9:30–10:30",d:"LinkedIn + Trading",c:"#10B981"}].forEach(r=>{
+      html+=`<div class="rhythm-row"><div class="rhythm-bar" style="background:${r.c}"></div><span class="rhythm-time">${r.t}</span><span class="rhythm-task">${r.d}</span></div>`;
+    });
+    html+=`</div>`;
+  }
+
+  else if(state.view==="wall"){
+    html+=`<div class="card">
+      <div style="font-size:11px;color:var(--amber);font-weight:700;letter-spacing:3px;margin-bottom:4px">WALLPAPER GENERATOR</div>
+      <div style="font-size:11px;color:var(--dim);margin-bottom:16px">Live numbers → downloadable lock screen</div>
+      <div class="wp-stats">
+        <div class="wp-stat"><div class="wp-stat-val" style="color:var(--green)">₹${fShort(d.totalCash)}</div><div class="wp-stat-label">COLLECTED</div></div>
+        <div style="width:1px;background:var(--border)"></div>
+        <div class="wp-stat"><div class="wp-stat-val" style="color:var(--amber)">${dl}</div><div class="wp-stat-label">DAYS LEFT</div></div>
+        <div style="width:1px;background:var(--border)"></div>
+        <div class="wp-stat"><div class="wp-stat-val" style="color:#F8FAFC">${pct.toFixed(1)}%</div><div class="wp-stat-label">DONE</div></div>
+      </div>
+      <div class="wp-preview"><div class="wp-notch"></div><canvas id="wp-preview-canvas"></canvas></div>
+      <button class="btn-big" id="gen-btn" onclick="generateWP()" style="${state.wpReady?"background:linear-gradient(135deg,#059669,#10B981)":""}">
+        ${state.wpReady?"✓ SAVE AGAIN":"⬇ GENERATE & SAVE WALLPAPER"}
+      </button>
+      ${state.wpReady?`<div class="wp-success"><div class="wp-success-title">✓ Wallpaper saved!</div><div class="wp-success-text"><strong style="color:#CBD5E1">Set as Lock Screen:</strong><br>Photos → Find image → Share → Use as Wallpaper</div></div>`:""}
+    </div>
+    <div class="card workflow-card">
+      <div class="workflow-title">⚡ YOUR WORKFLOW</div>
+      ${["Log income in the Add tab","Tap Wallpaper → Generate & save","Photos → Use as Wallpaper → Lock Screen","Lock screen now shows live ₹ + days"].map((s,i)=>`<div class="workflow-step"><span class="workflow-num">${i+1}.</span>${s}</div>`).join("")}
+    </div>`;
+  }
+
+  else if(state.view==="log"){
+    html+=`<div class="card"><div style="font-size:11px;color:var(--amber);font-weight:700;letter-spacing:3px;margin-bottom:16px">INCOME LOG</div>`;
+    if(!d.entries||!d.entries.length){
+      html+=`<div class="empty"><div class="empty-icon">📭</div><div style="font-size:13px">No entries yet</div></div>`;
+    }else{
+      d.entries.forEach(e=>{
+        const s=STREAMS.find(x=>x.id===e.stream);
+        html+=`<div class="log-entry"><div class="log-left"><div class="log-icon" style="background:${s?s.color+"22":"#66622"}">${s?s.emoji:"💰"}</div><div><div class="log-name">${s?s.name:"?"}</div><div class="log-date">${e.date}${e.note?" · "+e.note:""}</div></div></div><div class="log-amount">+${fINR(e.amount)}</div></div>`;
+      });
+    }
+    html+=`</div>`;
+  }
+
+  html+=`</div><div class="spacer"></div>`;
+  app.innerHTML=html;
+
+  if(state.view==="wall"){
+    setTimeout(()=>{
+      const c=document.getElementById("wp-preview-canvas");
+      if(c)renderWP(c,d.totalCash,dl,pct);
+    },50);
+  }
+}
+
+function setView(v){state.view=v;state.wpReady=false;render()}
+
+function addEntry(){
+  const a=parseInt(state.entryAmount);if(!a||a<=0)return;
+  state.data.totalCash+=a;
+  state.data.streams[state.entryStream]=(state.data.streams[state.entryStream]||0)+a;
+  state.data.entries=[{stream:state.entryStream,amount:a,note:state.entryNote,date:today()},...(state.data.entries||[])].slice(0,100);
+  state.data.lastUpdated=today();
+  saveData();state.entryAmount="";state.entryNote="";state.view="dash";render();
+}
+
+function toggleCheck(id){
+  state.checklist[id]=!state.checklist[id];
+  saveChecklist();render();
+}
+
+function resetAll(){
+  if(confirm("Reset ALL data? Can't undo.")){
+    state.data={totalCash:0,streams:{},entries:[],lastUpdated:today()};
+    STREAMS.forEach(s=>state.data.streams[s.id]=0);
+    saveData();render();
+  }
+}
+
+function renderWP(canvas,cash,dl,pct){
+  const W=1170,H=2532;canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext("2d");
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#06080C");g.addColorStop(0.4,"#0A0E18");g.addColorStop(0.7,"#080C14");g.addColorStop(1,"#050710");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+  ctx.strokeStyle="rgba(245,158,11,0.018)";ctx.lineWidth=1;
+  for(let x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(let y=0;y<H;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+
+  const tg=ctx.createLinearGradient(0,0,W,0);tg.addColorStop(0,"#D97706");tg.addColorStop(1,"#F59E0B");
+  ctx.fillStyle=tg;ctx.fillRect(0,0,W,5);
+
+  ctx.textAlign="center";
+  ctx.fillStyle="#F59E0B";ctx.font="600 32px monospace";
+  ctx.fillText("O P E R A T I O N",W/2,530);
+
+  ctx.fillStyle="#FFFFFF";ctx.font="900 172px -apple-system, Helvetica, sans-serif";
+  ctx.fillText("₹"+fShort(cash),W/2,710);
+  ctx.fillStyle="#4A5568";ctx.font="500 36px -apple-system, Helvetica, sans-serif";
+  ctx.fillText("of ₹80L collected",W/2,768);
+
+  const cx=W/2,cy=990,r=145,sa=Math.PI*0.75,ea=Math.PI*2.25;
+  const pa=sa+(ea-sa)*(pct/100);
+  ctx.beginPath();ctx.arc(cx,cy,r,sa,ea);ctx.strokeStyle="#1A202C";ctx.lineWidth=20;ctx.lineCap="round";ctx.stroke();
+  if(pct>0){const pg=ctx.createLinearGradient(cx-r,cy,cx+r,cy);pg.addColorStop(0,"#D97706");pg.addColorStop(1,"#F59E0B");ctx.beginPath();ctx.arc(cx,cy,r,sa,pa);ctx.strokeStyle=pg;ctx.lineWidth=20;ctx.lineCap="round";ctx.stroke()}
+  ctx.fillStyle="#F8FAFC";ctx.font="900 76px -apple-system, Helvetica, sans-serif";ctx.textAlign="center";
+  ctx.fillText(pct.toFixed(1)+"%",cx,cy+12);
+  ctx.fillStyle="#64748B";ctx.font="600 24px monospace";ctx.fillText("COMPLETE",cx,cy+52);
+
+  const bY=1200,bH=160,bG=24,bW=(W-160-bG)/2;
+  [{x:80,val:String(dl),label:"DAYS LEFT",col:"#F59E0B"},{x:80+bW+bG,val:String(daysElapsed()),label:"ELAPSED",col:"#3B82F6"}].forEach(b=>{
+    ctx.fillStyle="#0D1220";ctx.beginPath();ctx.roundRect(b.x,bY,bW,bH,20);ctx.fill();
+    ctx.strokeStyle="#1E293B";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(b.x,bY,bW,bH,20);ctx.stroke();
+    ctx.fillStyle=b.col;ctx.font="900 72px -apple-system, Helvetica, sans-serif";ctx.textAlign="center";
+    ctx.fillText(b.val,b.x+bW/2,bY+78);
+    ctx.fillStyle="#64748B";ctx.font="700 22px monospace";ctx.fillText(b.label,b.x+bW/2,bY+118);
+  });
+
+  const remaining=TARGET-cash,perDay=dl>0?remaining/dl:0;let iy=1420;
+  ctx.textAlign="center";ctx.fillStyle="#64748B";ctx.font="500 30px -apple-system, sans-serif";ctx.fillText("Remaining",W/2,iy);
+  ctx.fillStyle="#EF4444";ctx.font="800 54px -apple-system, sans-serif";ctx.fillText("₹"+fShort(remaining),W/2,iy+60);
+  ctx.fillStyle="#64748B";ctx.font="500 30px -apple-system, sans-serif";ctx.fillText("Need per day",W/2,iy+120);
+  ctx.fillStyle="#F59E0B";ctx.font="800 54px -apple-system, sans-serif";ctx.fillText("₹"+fShort(Math.round(perDay)),W/2,iy+180);
+
+  const rY=1700;
+  ctx.strokeStyle="#1E293B";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2-240,rY);ctx.lineTo(W/2+240,rY);ctx.stroke();
+  ctx.fillStyle="#EF4444";ctx.font="700 24px monospace";ctx.textAlign="center";
+  ctx.fillText("N O N - N E G O T I A B L E S",W/2,rY+50);
+  const rules=["15 DMs/day for Voxelised","2-3 discovery calls/week","4-5 LinkedIn posts/week","Sunday financial review","No new ventures. Execute."];
+  ctx.textAlign="left";
+  rules.forEach((r,i)=>{const ry=rY+100+i*54;ctx.fillStyle="#EF4444";ctx.font="800 26px monospace";ctx.fillText("0"+(i+1),160,ry);ctx.fillStyle="#94A3B8";ctx.font="500 30px -apple-system, sans-serif";ctx.fillText(r,230,ry)});
+
+  ctx.fillStyle=tg;ctx.fillRect(0,H-5,W,5);
+  ctx.textAlign="center";ctx.fillStyle="#2D3748";ctx.font="400 22px monospace";
+  ctx.fillText("Updated: "+new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}),W/2,H-30);
+}
+
+function generateWP(){
+  const d=state.data,dl=daysLeft(),pct=Math.min(100,(d.totalCash/TARGET)*100);
+  const c=document.getElementById("wp-canvas-hidden");
+  renderWP(c,d.totalCash,dl,pct);
+  setTimeout(()=>{
+    try{
+      const link=document.createElement("a");
+      link.download="wallpaper-"+today()+".png";
+      link.href=c.toDataURL("image/png");
+      link.click();
+    }catch(e){
+      const u=c.toDataURL("image/png");
+      const w=window.open();
+      if(w)w.document.write('<img src="'+u+'" style="width:100%;max-width:400px"/><p style="font-family:sans-serif;text-align:center">Long-press → Save to Photos</p>');
+    }
+    state.wpReady=true;render();
+  },200);
+}
+
+loadData();
+render();
+</script>
+</body>
+</html>
